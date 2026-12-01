@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>StudioINOcompare – edytor i porównywarka szkiców Arduino / ESP32</title>
+<meta name="description" content="Desktopowy edytor szkiców .ino w Pythonie: porównywanie wersji, analiza kodu, kompilacja i wgrywanie przez arduino-cli, monitor portu i asystent AI.">
+<link rel="icon" href="icon.png">
+<style>
+:root{--bg:#0f1216;--panel:#171c22;--line:#262d36;--tx:#e6e9ed;--mut:#9aa5b1;--ac:#2dd4bf}
+@media(prefers-color-scheme:light){:root{--bg:#f6f8fa;--panel:#fff;--line:#d8dee4;--tx:#1b2128;--mut:#59636e;--ac:#0d9488}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.w{max-width:960px;margin:0 auto;padding:0 20px}
+header{padding:64px 0 40px;text-align:center}
+header img{width:96px;height:96px}
+h1{font-size:2.4rem;margin:16px 0 8px}
+.lead{color:var(--mut);max-width:640px;margin:0 auto 28px;font-size:1.1rem}
+.btn{display:inline-block;padding:10px 20px;border-radius:8px;border:1px solid var(--ac);color:var(--ac);text-decoration:none;font-weight:600;margin:4px}
+.btn.p{background:var(--ac);color:#06201c}
+h2{margin:48px 0 16px;font-size:1.5rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px}
+.card h3{margin:0 0 6px;font-size:1.05rem}
+.card p{margin:0;color:var(--mut);font-size:.95rem}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;overflow:auto;font-size:.9rem}
+code{font-family:ui-monospace,Consolas,monospace}
+table{border-collapse:collapse;width:100%;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+td,th{padding:8px 14px;border-bottom:1px solid var(--line);text-align:left}
+th{color:var(--mut);font-weight:600}
+kbd{background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:1px 6px;font-family:ui-monospace,Consolas,monospace;font-size:.85rem}
+footer{margin:56px 0 32px;color:var(--mut);text-align:center;font-size:.9rem}
+a{color:var(--ac)}
+</style>
+</head>
+<body>
+<div class="w">
+<header>
+  <img src="icon.png" alt="Ikona StudioINOcompare">
+  <h1>StudioINOcompare</h1>
+  <p class="lead">Edytor i porównywarka szkiców Arduino / ESP32. Edycja wielu plików, diff wersji, analiza kodu, kompilacja i wgrywanie oraz asystent AI – w jednym oknie.</p>
+  <a class="btn p" href="https://github.com/pigulka/Studio-INO-Compare/releases">Pobierz</a>
+  <a class="btn" href="https://github.com/pigulka/Studio-INO-Compare">Kod źródłowy</a>
+</header>
+
+<h2>Możliwości</h2>
+<div class="grid">
+  <div class="card"><h3>Edytor wielu plików</h3><p>Zakładki, podświetlanie składni, tryb Podgląd (chroniony) i Edycja, obsługa kodowania i CRLF/LF, autosave.</p></div>
+  <div class="card"><h3>Porównywanie wersji</h3><p>Diff dwóch szkiców obok siebie, by szybko zobaczyć, co zmieniło się między wersjami.</p></div>
+  <div class="card"><h3>Analiza kodu</h3><p>Sprawdzanie składni oraz analiza zaawansowana z wynikami w panelu bocznym.</p></div>
+  <div class="card"><h3>Kompilacja i upload</h3><p>Przez <code>arduino-cli</code>, który pobiera się sam przy pierwszej kompilacji (z weryfikacją SHA-256).</p></div>
+  <div class="card"><h3>Monitor portu</h3><p>Podgląd portu szeregowego i automatyczne wykrywanie płytek.</p></div>
+  <div class="card"><h3>Asystent AI</h3><p>Czat z OpenAI lub lokalnym Ollama. Klucze API trafiają do systemowego magazynu haseł (keyring).</p></div>
+</div>
+
+<h2>Uruchomienie</h2>
+<pre><code>pip install -r requirements.txt
+python run.py</code></pre>
+<p>Wymagany Python 3.10+ z Tkinterem. Ustawienia i logi: <code>~/.arduino_editor/</code>.</p>
+
+<h2>Skróty</h2>
+<table>
+<tr><th>Skrót</th><th>Akcja</th></tr>
+<tr><td><kbd>Ctrl+O</kbd> / <kbd>Ctrl+S</kbd></td><td>Otwórz / Zapisz</td></tr>
+<tr><td><kbd>Ctrl+E</kbd></td><td>Przełącz Podgląd / Edycja</td></tr>
+<tr><td><kbd>Ctrl+F</kbd></td><td>Znajdź / zamień (także w plikach projektu)</td></tr>
+<tr><td><kbd>Ctrl+D</kbd></td><td>Porównanie plików</td></tr>
+<tr><td><kbd>Ctrl+Shift+V</kbd></td><td>Sprawdź składnię</td></tr>
+<tr><td><kbd>Ctrl+M</kbd></td><td>Monitor portu</td></tr>
+<tr><td><kbd>Ctrl+T</kbd></td><td>Motyw jasny / ciemny</td></tr>
+</table>
+
+<footer>StudioINOcompare · <a href="https://github.com/pigulka/Studio-INO-Compare">GitHub</a></footer>
+</div>
+</body>
+</html>

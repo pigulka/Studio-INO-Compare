@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>StudioINOcompare Web – edytor, porównywarka i monitor portu</title>
+<link rel="icon" href="icon.png">
+<style>
+:root{--bg:#0f1216;--panel:#171c22;--line:#262d36;--tx:#e6e9ed;--mut:#9aa5b1;--ac:#2dd4bf;--add:#12351f;--del:#3a1a1d;--emp:#1b2128;
+--k:#c792ea;--s:#a5d6a7;--c:#6b7a89;--n:#f2b36b;--p:#7fb4ff}
+@media(prefers-color-scheme:light){:root{--bg:#f6f8fa;--panel:#fff;--line:#d8dee4;--tx:#1b2128;--mut:#59636e;--ac:#0d9488;--add:#d9f5e1;--del:#fde0e2;--emp:#eef1f4;
+--k:#8250df;--s:#1a7f37;--c:#8b949e;--n:#bc4c00;--p:#0550ae}}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--tx);font:14px system-ui,"Segoe UI",sans-serif;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:12px;padding:8px 14px;border-bottom:1px solid var(--line);background:var(--panel)}
+header img{width:24px;height:24px}
+header b{font-size:15px}
+header a{color:var(--ac);margin-left:auto;text-decoration:none}
+nav{display:flex;gap:2px;padding:6px 14px 0;background:var(--panel);border-bottom:1px solid var(--line)}
+nav button{background:none;border:0;color:var(--mut);padding:8px 14px;cursor:pointer;border-bottom:2px solid transparent;font:inherit}
+nav button.on{color:var(--tx);border-color:var(--ac)}
+main{flex:1;min-height:0;display:flex;flex-direction:column}
+section{display:none;flex:1;min-height:0;flex-direction:column}
+section.on{display:flex}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 14px;border-bottom:1px solid var(--line)}
+button.b,label.b{background:var(--panel);color:var(--tx);border:1px solid var(--line);border-radius:6px;padding:5px 12px;cursor:pointer;font:inherit}
+button.b:hover,label.b:hover{border-color:var(--ac)}
+button.p{background:var(--ac);color:#06201c;border-color:var(--ac);font-weight:600}
+input[type=file]{display:none}
+select{background:var(--panel);color:var(--tx);border:1px solid var(--line);border-radius:6px;padding:5px}
+.mut{color:var(--mut)}
+.tabs{display:flex;gap:4px;flex-wrap:wrap}
+.tab{border:1px solid var(--line);border-radius:6px;padding:3px 10px;cursor:pointer;background:var(--panel)}
+.tab.on{border-color:var(--ac)}
+.tab i{font-style:normal;margin-left:8px;color:var(--mut)}
+.ed{flex:1;min-height:0;display:flex}
+.gut,.code,.hl{font:13px/20px ui-monospace,Consolas,monospace;tab-size:2}
+.gut{width:52px;padding:8px 6px;text-align:right;color:var(--mut);background:var(--panel);overflow:hidden;white-space:pre;user-select:none;border-right:1px solid var(--line)}
+.wrap{position:relative;flex:1;min-width:0}
+.hl,.code{position:absolute;inset:0;margin:0;padding:8px 12px;white-space:pre;overflow:auto;border:0}
+.hl{pointer-events:none;color:var(--tx);overflow:hidden}
+.code{background:transparent;color:transparent;caret-color:var(--tx);resize:none;outline:none}
+.code::selection{background:rgba(45,212,191,.3)}
+.k{color:var(--k)}.s{color:var(--s)}.c{color:var(--c)}.n{color:var(--n)}.p{color:var(--p)}
+.status{padding:4px 14px;border-top:1px solid var(--line);color:var(--mut);font-size:12px;display:flex;gap:16px;background:var(--panel)}
+.issues{max-height:140px;overflow:auto;border-top:1px solid var(--line);padding:6px 14px;font-size:13px}
+.issues div{padding:1px 0}.w{color:var(--n)}.e{color:#f87171}.o{color:var(--s)}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:0;border-bottom:1px solid var(--line)}
+.cmp>div{padding:8px 14px;display:flex;flex-direction:column;gap:6px}
+.cmp textarea{height:150px;background:var(--panel);color:var(--tx);border:1px solid var(--line);border-radius:6px;padding:8px;font:12px/18px ui-monospace,Consolas,monospace;resize:vertical;white-space:pre}
+.diff{flex:1;overflow:auto;font:12px/18px ui-monospace,Consolas,monospace}
+.row{display:grid;grid-template-columns:44px 1fr 44px 1fr;min-width:700px}
+.row>span{padding:0 8px;white-space:pre;overflow:hidden;text-overflow:clip}
+.row .l{color:var(--mut);text-align:right;background:var(--panel)}
+.row .a{background:var(--add)}.row .d{background:var(--del)}.row .e0{background:var(--emp)}
+pre.mon{flex:1;margin:0;padding:10px 14px;overflow:auto;font:13px/18px ui-monospace,Consolas,monospace;background:var(--panel)}
+.sendrow{display:flex;gap:8px;padding:8px 14px;border-top:1px solid var(--line)}
+.sendrow input[type=text]{flex:1;background:var(--panel);color:var(--tx);border:1px solid var(--line);border-radius:6px;padding:6px 10px;font:inherit}
+</style>
+</head>
+<body>
+<header><img src="icon.png" alt=""><b>StudioINOcompare Web</b><span class="mut">wszystko działa lokalnie w przeglądarce – pliki nie są wysyłane</span><a href="./">← strona projektu</a></header>
+<nav id="nav"><button data-t="ed" class="on">Edytor</button><button data-t="cmp">Porównanie</button><button data-t="mon">Monitor portu</button></nav>
+<main>
+
+<section id="ed" class="on">
+  <div class="bar">
+    <label class="b">Otwórz pliki<input type="file" id="open" multiple accept=".ino,.h,.cpp,.c,.hpp,.txt"></label>
+    <button class="b" id="new">Nowy</button>
+    <button class="b" id="save">Zapisz / pobierz</button>
+    <button class="b p" id="check">Sprawdź kod</button>
+    <button class="b" id="toCmp">Porównaj z innym…</button>
+    <div class="tabs" id="tabs"></div>
+  </div>
+  <div class="ed"><div class="gut" id="gut"></div><div class="wrap"><pre class="hl" id="hl"></pre><textarea class="code" id="code" spellcheck="false" wrap="off"></textarea></div></div>
+  <div class="issues" id="issues" hidden></div>
+  <div class="status"><span id="pos">Ln 1, Kol 1</span><span id="cnt"></span></div>
+</section>
+
+<section id="cmp">
+  <div class="cmp">
+    <div><div class="bar" style="padding:0;border:0"><b>A (stara)</b><label class="b">Wczytaj<input type="file" id="fa"></label></div><textarea id="ta" spellcheck="false" wrap="off"></textarea></div>
+    <div><div class="bar" style="padding:0;border:0"><b>B (nowa)</b><label class="b">Wczytaj<input type="file" id="fb"></label></div><textarea id="tb" spellcheck="false" wrap="off"></textarea></div>
+  </div>
+  <div class="bar"><button class="b p" id="run">Porównaj</button><label class="mut"><input type="checkbox" id="ws"> ignoruj białe znaki</label><label class="mut"><input type="checkbox" id="onlyd"> tylko różnice</label><span class="mut" id="sum"></span></div>
+  <div class="diff" id="diff"></div>
+</section>
+
+<section id="mon">
+  <div class="bar">
+    <button class="b p" id="conn">Połącz z portem</button><button class="b" id="disc" disabled>Rozłącz</button>
+    <select id="baud"><option>9600</option><option>19200</option><option>38400</option><option>57600</option><option selected>115200</option><option>230400</option><option>921600</option></select>
+    <button class="b" id="clr">Wyczyść</button><label class="mut"><input type="checkbox" id="scroll" checked> autoprzewijanie</label>
+    <span class="mut" id="wsmsg"></span>
+  </div>
+  <pre class="mon" id="log"></pre>
+  <div class="sendrow"><input type="text" id="tx" placeholder="Wyślij do płytki…" disabled><select id="eol"><option value="\n">LF</option><option value="\r\n">CRLF</option><option value="">brak</option></select><button class="b" id="send" disabled>Wyślij</button></div>
+</section>
+</main>
+
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+
+/* ---- zakładki główne ---- */
+$('#nav').onclick=e=>{const t=e.target.dataset.t;if(!t)return;
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b===e.target));
+  document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===t));};
+const go=t=>document.querySelector(`nav button[data-t=${t}]`).click();
+
+/* ---- edytor ---- */
+const KW='void|int|long|short|char|byte|bool|boolean|float|double|unsigned|signed|const|static|volatile|struct|class|enum|typedef|if|else|for|while|do|switch|case|break|continue|return|default|true|false|HIGH|LOW|INPUT|OUTPUT|INPUT_PULLUP|LED_BUILTIN|String|uint8_t|uint16_t|uint32_t|int8_t|int16_t|int32_t|size_t|nullptr|NULL|new|delete|namespace|using|template|public|private|protected';
+const FN='setup|loop|pinMode|digitalWrite|digitalRead|analogRead|analogWrite|delay|delayMicroseconds|millis|micros|Serial|attachInterrupt|map|constrain|min|max|abs|random|tone|noTone|WiFi|Wire';
+const TOK=new RegExp('(\\/\\/[^\\n]*|\\/\\*[\\s\\S]*?(?:\\*\\/|$))|("(?:\\\\.|[^"\\\\\\n])*"|\'(?:\\\\.|[^\'\\\\\\n])*\')|(^[ \\t]*#[^\\n]*)|\\b(0x[0-9a-fA-F]+|\\d+\\.?\\d*)\\b|\\b('+KW+')\\b|\\b('+FN+')\\b','gm');
+function highlight(t){let o='',i=0,m;TOK.lastIndex=0;
+  while((m=TOK.exec(t))){if(m[0]==='')break;o+=esc(t.slice(i,m.index));
+    const cls=m[1]?'c':m[2]?'s':m[3]?'k':m[4]?'n':m[5]?'k':'p';
+    o+=`<span class="${cls}">${esc(m[0])}</span>`;i=m.index+m[0].length;}
+  return o+esc(t.slice(i))+'\n';}
+
+const files=[{name:'sketch.ino',text:'void setup() {\n  Serial.begin(115200);\n  pinMode(LED_BUILTIN, OUTPUT);\n}\n\nvoid loop() {\n  digitalWrite(LED_BUILTIN, HIGH);\n  delay(500);\n  digitalWrite(LED_BUILTIN, LOW);\n  delay(500);\n}\n'}];
+let cur=0;
+const code=$('#code');
+function render(){const t=code.value;$('#hl').innerHTML=highlight(t);
+  const n=t.split('\n').length;$('#gut').textContent=Array.from({length:n},(_,i)=>i+1).join('\n');
+  $('#cnt').textContent=`${n} linii · ${t.length} znaków`;syncScroll();pos();}
+function syncScroll(){$('#hl').scrollTop=code.scrollTop;$('#hl').scrollLeft=code.scrollLeft;$('#gut').scrollTop=code.scrollTop;}
+function pos(){const b=code.value.slice(0,code.selectionStart).split('\n');$('#pos').textContent=`Ln ${b.length}, Kol ${b[b.length-1].length+1}`;}
+function tabs(){$('#tabs').innerHTML='';files.forEach((f,i)=>{const d=document.createElement('div');d.className='tab'+(i===cur?' on':'');
+  d.textContent=f.name;const x=document.createElement('i');x.textContent='×';x.onclick=e=>{e.stopPropagation();if(files.length>1){files.splice(i,1);cur=Math.min(cur,files.length-1);load();}};
+  d.append(x);d.onclick=()=>{files[cur].text=code.value;cur=i;load();};$('#tabs').append(d);});}
+function load(){code.value=files[cur].text;tabs();render();}
+code.addEventListener('input',()=>{files[cur].text=code.value;render();});
+code.addEventListener('scroll',syncScroll);
+code.addEventListener('keyup',pos);code.addEventListener('click',pos);
+code.addEventListener('keydown',e=>{if(e.key==='Tab'){e.preventDefault();document.execCommand('insertText',false,'  ');}
+  if((e.ctrlKey||e.metaKey)&&e.key==='s'){e.preventDefault();$('#save').click();}});
+$('#open').onchange=async e=>{files[cur].text=code.value;for(const f of e.target.files)files.push({name:f.name,text:await f.text()});
+  cur=files.length-1;load();e.target.value='';};
+$('#new').onclick=()=>{files[cur].text=code.value;files.push({name:`szkic${files.length+1}.ino`,text:''});cur=files.length-1;load();};
+$('#save').onclick=()=>{files[cur].text=code.value;const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([code.value],{type:'text/plain'}));a.download=files[cur].name;a.click();URL.revokeObjectURL(a.href);};
+$('#toCmp').onclick=()=>{files[cur].text=code.value;$('#ta').value=files[cur].text;go('cmp');$('#tb').focus();};
+
+/* prosta analiza (bez kompilatora) */
+function analyze(t){const out=[];
+  const clean=t.replace(/\/\/[^\n]*|\/\*[\s\S]*?\*\//g,m=>m.replace(/[^\n]/g,' ')).replace(/"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'/g,m=>m.replace(/[^\n]/g,' '));
+  const pairs={')':'(',']':'[','}':'{'},st=[];const lines=clean.split('\n');
+  lines.forEach((ln,i)=>{for(const ch of ln){if('([{'.includes(ch))st.push([ch,i+1]);else if(pairs[ch]){const top=st.pop();
+    if(!top)out.push(['e',i+1,`Nadmiarowy znak „${ch}”`]);else if(top[0]!==pairs[ch])out.push(['e',i+1,`„${ch}” nie pasuje do „${top[0]}” z linii ${top[1]}`]);}}});
+  st.forEach(([c,l])=>out.push(['e',l,`Niezamknięty znak „${c}”`]));
+  if(!/\bvoid\s+setup\s*\(/.test(clean))out.push(['w',0,'Brak funkcji setup()']);
+  if(!/\bvoid\s+loop\s*\(/.test(clean))out.push(['w',0,'Brak funkcji loop()']);
+  lines.forEach((ln,i)=>{if(/\bdelay\s*\(\s*\d{5,}\s*\)/.test(ln))out.push(['w',i+1,'Bardzo długie delay() blokuje program']);
+    if(/\bString\b/.test(ln)&&/\bloop\b/.test(ln))out.push(['w',i+1,'String w loop() może fragmentować pamięć']);
+    if(/\s+$/.test(t.split('\n')[i]||''))out.push(['w',i+1,'Białe znaki na końcu linii']);
+    if(/\bif\s*\([^=!<>]*[^=!<>]=[^=][^)]*\)/.test(ln)&&!/==/.test(ln))out.push(['w',i+1,'Przypisanie „=” w warunku if – czy chodziło o „==”?']);});
+  return out;}
+$('#check').onclick=()=>{const r=analyze(code.value),box=$('#issues');box.hidden=false;
+  box.innerHTML=r.length?r.map(([k,l,m])=>`<div class="${k}">${k==='e'?'Błąd':'Uwaga'}${l?` (linia ${l})`:''}: ${esc(m)}</div>`).join(''):'<div class="o">Nie znaleziono problemów (to prosta analiza, nie kompilacja).</div>';};
+
+/* ---- porównywanie ---- */
+function readInto(inp,ta){inp.onchange=async e=>{if(e.target.files[0])ta.value=await e.target.files[0].text();e.target.value='';};}
+readInto($('#fa'),$('#ta'));readInto($('#fb'),$('#tb'));
+function diffLines(a,b,norm){
+  const A=a.map(norm),B=b.map(norm);let s=0;while(s<A.length&&s<B.length&&A[s]===B[s])s++;
+  let ea=A.length,eb=B.length;while(ea>s&&eb>s&&A[ea-1]===B[eb-1]){ea--;eb--;}
+  const n=ea-s,m=eb-s;const ops=[];
+  for(let i=0;i<s;i++)ops.push(['=',i,i]);
+  if(n*m>16e6){for(let i=s;i<ea;i++)ops.push(['-',i,-1]);for(let j=s;j<eb;j++)ops.push(['+',-1,j]);}
+  else{const W=m+1,L=new Uint32Array((n+1)*W);
+    for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)L[i*W+j]=A[s+i]===B[s+j]?L[(i+1)*W+j+1]+1:Math.max(L[(i+1)*W+j],L[i*W+j+1]);
+    let i=0,j=0;while(i<n&&j<m){if(A[s+i]===B[s+j]){ops.push(['=',s+i,s+j]);i++;j++;}
+      else if(L[(i+1)*W+j]>=L[i*W+j+1]){ops.push(['-',s+i,-1]);i++;}else{ops.push(['+',-1,s+j]);j++;}}
+    while(i<n)ops.push(['-',s+i++,-1]);while(j<m)ops.push(['+',-1,s+j++]);}
+  for(let k=0;k<A.length-ea;k++)ops.push(['=',ea+k,eb+k]);
+  return ops;}
+function runDiff(){const a=$('#ta').value.split('\n'),b=$('#tb').value.split('\n');
+  const norm=$('#ws').checked?x=>x.replace(/\s+/g,' ').trim():x=>x.replace(/\r$/,'');
+  const ops=diffLines(a,b,norm);const rows=[];let add=0,del=0,chg=0;
+  for(let k=0;k<ops.length;){if(ops[k][0]==='='){rows.push(['=',ops[k][1],ops[k][2]]);k++;continue;}
+    const dels=[],adds=[];while(k<ops.length&&ops[k][0]!=='='){(ops[k][0]==='-'?dels:adds).push(ops[k]);k++;}
+    const mx=Math.max(dels.length,adds.length);chg+=Math.min(dels.length,adds.length);del+=Math.max(0,dels.length-adds.length);add+=Math.max(0,adds.length-dels.length);
+    for(let q=0;q<mx;q++)rows.push(['x',dels[q]?dels[q][1]:-1,adds[q]?adds[q][2]:-1]);}
+  const only=$('#onlyd').checked;let h='';
+  rows.forEach(([t,i,j])=>{if(only&&t==='=')return;
+    const L=i>=0?esc(a[i]):'',R=j>=0?esc(b[j]):'';
+    const cl=t==='='?['','']:[i<0?'e0':'d',j<0?'e0':'a'];
+    h+=`<div class="row"><span class="l">${i>=0?i+1:''}</span><span class="${cl[0]}">${L}</span><span class="l">${j>=0?j+1:''}</span><span class="${cl[1]}">${R}</span></div>`;});
+  $('#diff').innerHTML=h||'<div class="mut" style="padding:14px">Brak różnic.</div>';
+  $('#sum').textContent=`zmienione: ${chg} · dodane: ${add} · usunięte: ${del}`;}
+$('#run').onclick=runDiff;$('#ws').onchange=$('#onlyd').onchange=()=>{if($('#diff').innerHTML)runDiff();};
+
+/* ---- monitor portu (Web Serial) ---- */
+let port,reader,writer,keep=false;const log=$('#log'),dec=new TextDecoder();
+if(!('serial' in navigator)){$('#conn').disabled=true;$('#wsmsg').textContent='Ta przeglądarka nie obsługuje Web Serial – użyj Chrome lub Edge (HTTPS).';}
+const setUi=on=>{$('#conn').disabled=on;$('#disc').disabled=!on;$('#tx').disabled=!on;$('#send').disabled=!on;$('#baud').disabled=on;};
+$('#conn').onclick=async()=>{try{port=await navigator.serial.requestPort();await port.open({baudRate:+$('#baud').value});
+  setUi(true);keep=true;writer=port.writable.getWriter();
+  while(port.readable&&keep){reader=port.readable.getReader();
+    try{for(;;){const {value,done}=await reader.read();if(done)break;log.textContent+=dec.decode(value);
+      if(log.textContent.length>2e5)log.textContent=log.textContent.slice(-1e5);if($('#scroll').checked)log.scrollTop=log.scrollHeight;}}
+    catch(e){log.textContent+=`\n[błąd odczytu: ${e.message}]\n`;}finally{reader.releaseLock();}}
+  }catch(e){if(e.name!=='NotFoundError')log.textContent+=`[błąd: ${e.message}]\n`;}};
+$('#disc').onclick=async()=>{keep=false;try{await reader?.cancel();}catch{}try{writer?.releaseLock();await port.close();}catch{}setUi(false);log.textContent+='\n[rozłączono]\n';};
+const sendNow=async()=>{const v=$('#tx').value;if(!v&&!$('#eol').value)return;await writer.write(new TextEncoder().encode(v+$('#eol').value));$('#tx').value='';};
+$('#send').onclick=sendNow;$('#tx').onkeydown=e=>{if(e.key==='Enter')sendNow();};
+$('#clr').onclick=()=>log.textContent='';
+
+load();
+</script>
+</body>
+</html>

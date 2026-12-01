@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.venv*/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+.arduino_editor/
+settings.json
+*.log
+selftest.txt

@@ -1,0 +1,36 @@
+name: build-windows
+on:
+  push:
+    tags: ["v*", "FIX*"]
+  workflow_dispatch:
+
+jobs:
+  exe:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -r requirements.txt pyinstaller
+      - run: python tests/run_all.py
+      - run: pyinstaller packaging/StudioINOcompare.spec --noconfirm --clean
+      - name: Test uruchomienia paczki
+        shell: pwsh
+        run: |
+          $out = "$env:RUNNER_TEMP\selftest.txt"
+          $env:STUDIOINO_SELFTEST_OUT = $out
+          $p = Start-Process -FilePath "dist\StudioINOcompare\StudioINOcompare.exe" -ArgumentList "--selftest" -Wait -PassThru
+          Get-Content $out
+          if ($p.ExitCode -ne 0) { throw "selftest nieudany (kod $($p.ExitCode))" }
+      - name: Archiwum i suma SHA-256
+        shell: pwsh
+        run: |
+          Compress-Archive -Path dist\StudioINOcompare -DestinationPath StudioINOcompare-windows.zip
+          (Get-FileHash StudioINOcompare-windows.zip -Algorithm SHA256).Hash.ToLower() + "  StudioINOcompare-windows.zip" | Out-File -Encoding ascii SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: StudioINOcompare-windows
+          path: |
+            StudioINOcompare-windows.zip
+            SHA256SUMS.txt

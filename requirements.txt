@@ -1,0 +1,6 @@
+# Wymagane do monitora portu szeregowego i detekcji płytek
+pyserial>=3.5
+# Bezpieczne przechowywanie klucza API (Windows Credential Manager); opcjonalne
+keyring>=24.0
+# Opcjonalne (deweloperskie): kontrola niezdefiniowanych nazw w testach
+# ruff>=0.6

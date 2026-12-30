@@ -24,6 +24,8 @@ from typing import Optional
 CANDIDATE_ENCODINGS = ("utf-8", "cp1250", "latin-1")
 
 MAX_TEXT_FILE_BYTES = 20 * 1024 * 1024  # 20 MB – szkic Arduino nigdy nie jest większy
+MAX_COMPARE_BYTES = 5 * 1024 * 1024     # FIX43: porównanie dwóch plików (diff jest kwadratowy)
+MAX_AI_FILE_BYTES = 512 * 1024          # FIX43: plik wczytywany do zapytania AI
 
 
 @dataclass
@@ -61,11 +63,15 @@ def decode_bytes(raw: bytes) -> TextFile:
     return TextFile(text=text, encoding=used, newline=newline, bom=bom)
 
 
-def read_text_file(path: str) -> TextFile:
-    """Wczytuje plik tekstowy. Rzuca OSError/ValueError przy problemie."""
+def read_text_file(path: str, max_bytes: Optional[int] = None) -> TextFile:
+    """Wczytuje plik tekstowy. Rzuca OSError/ValueError przy problemie.
+
+    `max_bytes` – opcjonalny, niższy limit rozmiaru (np. dla porównania lub AI).
+    """
     size = os.path.getsize(path)
-    if size > MAX_TEXT_FILE_BYTES:
-        raise ValueError(f"Plik jest za duży do edycji ({size // 1024} KB): {path}")
+    limit = min(MAX_TEXT_FILE_BYTES, max_bytes) if max_bytes else MAX_TEXT_FILE_BYTES
+    if size > limit:
+        raise ValueError(f"Plik jest za duży ({size // 1024} KB, limit {limit // 1024} KB): {path}")
     with open(path, "rb") as f:
         raw = f.read()
     if b"\x00" in raw[:8192]:

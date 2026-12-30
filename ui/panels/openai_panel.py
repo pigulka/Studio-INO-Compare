@@ -323,8 +323,8 @@ class OpenAIPanel(tk.Frame):
         )
         if filename:
             try:
-                with open(filename, 'r', encoding='utf-8') as f:
-                    content = f.read()
+                from core.file_io import MAX_AI_FILE_BYTES, read_text_file
+                content = read_text_file(filename, max_bytes=MAX_AI_FILE_BYTES).text
                 
                 self.in_text.delete('1.0', 'end')
                 self.in_text.insert('1.0', f"# Plik: {os.path.basename(filename)}\n\n{content}")

@@ -2,6 +2,20 @@
 
 Jeden plik zamiast osobnych raportów FIX17–FIX34 (usuniętych w FIX35).
 
+## FIX43 – limity i walidacja wejścia (po audycie FIX41)
+- **Limity rozmiaru plików:** porównanie dwóch plików (do 5 MB) i wczytanie pliku do
+  panelu AI Online (do 512 KB) przechodzą przez `core/file_io.read_text_file`,
+  więc duży albo binarny plik daje czytelny błąd zamiast zawieszenia okna.
+  Przy okazji porównanie czyta też pliki w cp1250 (wcześniej tylko UTF-8).
+- **Załączniki AI Chat** (log, zaznaczenie, plik) są przycinane do 200 000 znaków
+  każdy, z adnotacją o ucięciu – jedno zapytanie nie wyśle megabajtów do API.
+- **Adres AI tylko http/https:** `core/ai/http_json` odrzuca `file:`, `ftp:` i inne
+  schematy (adres bywa wczytany z `settings.json`).
+- Drobiazgi: port zaczynający się od „-” nie trafia do `esptool`; wyjątki
+  w `cli/arduino_cli.py` mają łańcuch przyczyn (`raise … from e`).
+- Test: `tests/test_fix43_limits_urls.py`. Otwarte z audytu: pkt 4 (źródło sumy
+  kontrolnej, wersja arduino-cli), 7 (ciche wyjątki w logu DEBUG), 8 (duże pliki).
+
 ## FIX42 – prywatność AI i pobieranie arduino-cli (po audycie FIX41)
 - **Historia czatu AI:** rozmowy ONLINE domyślnie **nie są zapisywane na dysku**
   (checkbox „Zapisuj rozmowy ONLINE na dysku” w AI Chat; po wyłączeniu istniejący

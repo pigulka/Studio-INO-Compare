@@ -24,7 +24,7 @@ import tkinter as tk
 
 from core.ai.ai_router import AIRouter
 from core.ai.chat_memory import ChatMemory
-from core.ai.privacy import SAVE_ONLINE_KEY, ensure_online_consent, history_enabled
+from core.ai.privacy import SAVE_ONLINE_KEY, clip_attachment, ensure_online_consent, history_enabled
 from core.ai.ollama_helper import get_ollama_models
 from core.ai.engine import get_local_model, set_local_model, resolve_local, ollama_base
 from tkinter import ttk
@@ -755,7 +755,7 @@ class AIChatTab(tk.Frame):
             try:
                 log = self.get_last_build_log_cb() or ""
                 if log.strip():
-                    full += "\n\n===== BUILD LOG =====\n" + log.strip() + "\n=====================\n"
+                    full += "\n\n===== BUILD LOG =====\n" + clip_attachment(log.strip()) + "\n=====================\n"
             except Exception:
                 swallow('ai_build_assistant')
 
@@ -763,7 +763,7 @@ class AIChatTab(tk.Frame):
             try:
                 sel = self.get_selection_cb() or ""
                 if sel.strip():
-                    full += "\n\n===== SELECTION =====\n" + sel.strip() + "\n=====================\n"
+                    full += "\n\n===== SELECTION =====\n" + clip_attachment(sel.strip()) + "\n=====================\n"
             except Exception:
                 swallow('ai_build_assistant')
 
@@ -771,7 +771,7 @@ class AIChatTab(tk.Frame):
             try:
                 code = self.get_file_cb() or ""
                 if code.strip():
-                    full += "\n\n===== FILE =====\n" + code.strip() + "\n=====================\n"
+                    full += "\n\n===== FILE =====\n" + clip_attachment(code.strip()) + "\n=====================\n"
             except Exception:
                 swallow('ai_build_assistant')
 

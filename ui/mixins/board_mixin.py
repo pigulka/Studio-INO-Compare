@@ -520,7 +520,7 @@ class BoardMixin:
         Zwraca np: 'ESP32-S3', 'ESP32', 'ESP8266' albo ''.
         """
         port = (port or "").strip()
-        if not port:
+        if not port or port.startswith("-"):
             return ""
 
         # Spróbuj znaleźć esptool.exe
@@ -724,6 +724,8 @@ class BoardMixin:
         if not esptool_path:
             return None, "Brak esptool.exe (ESP32/ESP8266)"
 
+        if not port or str(port).startswith("-"):
+            return None, "esptool chip_id: nieprawidłowa nazwa portu"
         try:
             cmd = [esptool_path, "--port", port, "chip_id"]
             proc = subprocess.run(cmd, capture_output=True, text=True, timeout=8)

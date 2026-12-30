@@ -158,7 +158,7 @@ class ArduinoCLIManager:
             with urllib.request.urlopen(url, timeout=60) as r:
                 text = r.read().decode("utf-8", "replace")
         except Exception as e:
-            raise RuntimeError(f"Nie udało się pobrać sum kontrolnych Arduino CLI.\n{url}\n{e}")
+            raise RuntimeError(f"Nie udało się pobrać sum kontrolnych Arduino CLI.\n{url}\n{e}") from e
         for line in text.splitlines():
             parts = line.split()
             if len(parts) >= 2 and parts[-1].lstrip("*") == archive_name:
@@ -221,12 +221,12 @@ class ArduinoCLIManager:
                 zip_path.unlink()
             except Exception:
                 pass
-            raise RuntimeError(f"Nie udało się pobrać Arduino CLI.\n{e}")
+            raise RuntimeError(f"Nie udało się pobrać Arduino CLI.\n{e}") from e
 
         try:
             actual = self._sha256_of(zip_path)
         except Exception as e:
-            raise RuntimeError(f"Nie udało się policzyć sumy SHA-256 archiwum.\n{e}")
+            raise RuntimeError(f"Nie udało się policzyć sumy SHA-256 archiwum.\n{e}") from e
         if actual != expected:
             try:
                 zip_path.unlink()
@@ -243,7 +243,7 @@ class ArduinoCLIManager:
         except RuntimeError:
             raise
         except Exception as e:
-            raise RuntimeError(f"Nie udało się rozpakować Arduino CLI.\n{e}")
+            raise RuntimeError(f"Nie udało się rozpakować Arduino CLI.\n{e}") from e
 
         try:
             zip_path.unlink()

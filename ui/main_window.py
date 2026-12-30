@@ -1025,10 +1025,9 @@ class ArduinoEditor(LogsMixin, BoardMixin, FilesMixin, ThemeMixin, LayoutMixin, 
         if not f2: return
        
         try:
-            with open(f1, 'r', encoding='utf-8') as f:
-                c1 = f.read()
-            with open(f2, 'r', encoding='utf-8') as f:
-                c2 = f.read()
+            from core.file_io import MAX_COMPARE_BYTES, read_text_file
+            c1 = read_text_file(f1, max_bytes=MAX_COMPARE_BYTES).text
+            c2 = read_text_file(f2, max_bytes=MAX_COMPARE_BYTES).text
             self.diff_view.compare(c1, c2, f1, f2)
             self.notebook.select(3)
             logger.info(f"Porównano pliki: {f1} i {f2}")
@@ -1047,8 +1046,8 @@ class ArduinoEditor(LogsMixin, BoardMixin, FilesMixin, ThemeMixin, LayoutMixin, 
             if not f2: return
            
             c1 = self.editor.editor.get_content()
-            with open(f2, 'r', encoding='utf-8') as f:
-                c2 = f.read()
+            from core.file_io import MAX_COMPARE_BYTES, read_text_file
+            c2 = read_text_file(f2, max_bytes=MAX_COMPARE_BYTES).text
             name1 = self.current_file or "Bieżący plik"
             self.diff_view.compare(c1, c2, name1, f2)
             self.notebook.select(3)

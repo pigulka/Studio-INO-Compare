@@ -68,6 +68,18 @@ def ensure_online_consent(settings: Any, ask=None) -> bool:
     return ok
 
 
+MAX_ATTACH_CHARS = 200_000
+
+
+def clip_attachment(text: str, limit: int = MAX_ATTACH_CHARS) -> str:
+    """Przycina doklejany log/plik, żeby jedno zapytanie nie wysyłało megabajtów do API."""
+    text = text or ""
+    if len(text) <= limit:
+        return text
+    cut = len(text) - limit
+    return text[:limit] + f"\n[... ucięto {cut} znaków – załącznik przekroczył limit {limit} ...]"
+
+
 def history_enabled(settings: Any, provider: str) -> bool:
     """ONLINE: domyślnie NIE zapisujemy rozmów na dysku; LOCAL: domyślnie tak."""
     if (provider or "ONLINE").upper() == "ONLINE":

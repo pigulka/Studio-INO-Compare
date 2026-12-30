@@ -11,6 +11,7 @@ import json
 from dataclasses import dataclass
 from typing import Any, Dict, Optional
 from urllib import request, error
+from urllib.parse import urlsplit
 
 
 @dataclass
@@ -43,6 +44,10 @@ def request_json(
     headers: Optional[Dict[str, str]] = None,
     timeout: float = 30.0,
 ) -> JsonHttpResponse:
+    scheme = urlsplit(str(url or "")).scheme.lower()
+    if scheme not in ("http", "https"):
+        # FIX43: urlopen przyjmuje też file:, ftp: itd. – adres z settings.json musi być http(s)
+        raise ConnectionError(f"Niedozwolony adres (dozwolone tylko http/https): {str(url)[:80]}")
     req_headers = dict(headers or {})
     body = None
     if payload is not None:

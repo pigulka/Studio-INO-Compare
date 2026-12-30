@@ -192,6 +192,7 @@ def test_checksum_mismatch():
         check(not (tools / name).exists(), "podejrzane archiwum usunięte")
         check(not cli.cli_path.exists(), "nic nie zostało zainstalowane")
         # brak wpisu w checksums → odmowa
+        cli.PINNED_SHA256 = {}   # FIX44: bez wpisu w kodzie program sięga po checksums z wydania
         urllib.request.urlopen = lambda url, timeout=0: Resp(b"deadbeef  inny_plik.zip\n")
         try:
             cli.ensure_cli()

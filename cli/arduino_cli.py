@@ -86,7 +86,29 @@ def format_cli_diagnostic(*, command: str, returncode: int, stdout: str = "", st
 
 
 class ArduinoCLIManager:
-    CLI_VERSION = "1.0.4"
+    CLI_VERSION = "1.6.1"
+
+    # FIX44: sumy SHA-256 wpisane w kod (pobrane z wydania v1.6.1 i sprawdzone na prawdziwych
+    # plikach). Dzięki temu podmiana pliku checksums na serwerze nic nie zmienia.
+    # Dla wersji bez wpisu program wraca do sum pobieranych z wydania.
+    PINNED_SHA256 = {
+        "arduino-cli_1.6.1_Linux_64bit.tar.gz": "dfc19ec8da960ac5ab8b527a8964ce1ba9252b29bf025971c496efc3294f24c4",
+        "arduino-cli_1.6.1_Linux_ARM64.tar.gz": "99d1399218d0ff6979356c922a90758829537ca69835dc0cd85244cf6bb985c6",
+        "arduino-cli_1.6.1_Windows_64bit.zip": "af2575009a30a0e7963985322857c8ec2439f8ed026c06f293219ee314f99d87",
+        "arduino-cli_1.6.1_macOS_64bit.tar.gz": "b8573ef13a7bac853028d70dcb286df98ca925f5f747c03f3f3adebf012c8271",
+        "arduino-cli_1.6.1_macOS_ARM64.tar.gz": "cd697d98d9ae4453e20d3858cb10526180a6cf1d56bf410894ffaee74a8e1c72",
+    }
+
+    def _archive_name(self) -> str:
+        """Nazwa archiwum dla tej platformy (macOS to .tar.gz, nie .zip; ARM64 osobno)."""
+        import platform
+        v = self.CLI_VERSION
+        arm = platform.machine().lower() in ("arm64", "aarch64")
+        if sys.platform.startswith("win"):
+            return f"arduino-cli_{v}_Windows_64bit.zip"
+        if sys.platform == "darwin":
+            return f"arduino-cli_{v}_macOS_{'ARM64' if arm else '64bit'}.tar.gz"
+        return f"arduino-cli_{v}_Linux_{'ARM64' if arm else '64bit'}.tar.gz"
    
     def __init__(self):
         self.app_dir = Config.APP_DIR
@@ -151,7 +173,10 @@ class ArduinoCLIManager:
             raise RuntimeError(f"Pobrano {done} B zamiast {total} B – połączenie przerwane.")
 
     def _expected_sha256(self, archive_name: str) -> str:
-        """Pobiera {wersja}-checksums.txt z wydania GitHub i zwraca skrót SHA-256 archiwum."""
+        """Zwraca skrót SHA-256 archiwum: wpisany w kod, a dla nieznanej wersji z checksums wydania."""
+        pinned = self.PINNED_SHA256.get(archive_name)
+        if pinned:
+            return pinned.lower()
         url = (f"https://github.com/arduino/arduino-cli/releases/download/"
                f"v{self.CLI_VERSION}/{self.CLI_VERSION}-checksums.txt")
         try:
@@ -199,13 +224,8 @@ class ArduinoCLIManager:
         if cli:
             return cli
 
-        if sys.platform.startswith("win"):
-            zip_name = f"arduino-cli_{self.CLI_VERSION}_Windows_64bit.zip"
-        elif sys.platform == "darwin":
-            zip_name = f"arduino-cli_{self.CLI_VERSION}_macOS_64bit.zip"
-        else:
-            zip_name = f"arduino-cli_{self.CLI_VERSION}_Linux_64bit.tar.gz"
-           
+        zip_name = self._archive_name()
+
         url = f"https://github.com/arduino/arduino-cli/releases/download/v{self.CLI_VERSION}/{zip_name}"
         zip_path = self.tools_dir / zip_name
 
@@ -475,8 +495,12 @@ class ArduinoCLIManager:
         if rc == 0 and out:
             try:
                 data = json.loads(out)
-                for row in data:
-                    pkg = (row.get("ID") or row.get("id") or row.get("platform") or "").strip()
+                # Nowsze arduino-cli: {"platforms": [...]}; starsze: sama lista.
+                rows = data.get("platforms") if isinstance(data, dict) else data
+                for row in rows or []:
+                    if not isinstance(row, dict):
+                        continue
+                    pkg = str(row.get("ID") or row.get("id") or row.get("platform") or "").strip()
                     if pkg == core_id:
                         return True
             except Exception:

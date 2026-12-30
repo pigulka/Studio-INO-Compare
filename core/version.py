@@ -7,8 +7,8 @@ import sys
 from pathlib import Path
 
 APP_NAME = "StudioINOcompare"
-VERSION = "FIX43"            # numer wydania pokazywany w „O programie”
-FILE_VERSION = (1, 43, 0, 0)  # wersja w metadanych pliku .exe
+VERSION = "FIX44"            # numer wydania pokazywany w „O programie”
+FILE_VERSION = (1, 44, 0, 0)  # wersja w metadanych pliku .exe
 
 
 def is_frozen() -> bool:

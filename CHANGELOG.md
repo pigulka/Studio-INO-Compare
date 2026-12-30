@@ -2,6 +2,28 @@
 
 Jeden plik zamiast osobnych raportów FIX17–FIX34 (usuniętych w FIX35).
 
+## FIX44 – arduino-cli 1.6.1 z wpisanymi sumami
+- **Wersja arduino-cli 1.0.4 → 1.6.1** (najnowsza wg strony Arduino). Sprawdzone
+  na prawdziwym pliku: pobranie, weryfikacja SHA-256, rozpakowanie i `arduino-cli version`
+  (Linux x86_64). Flagi używane przez program (`--fqbn`, `--port`, `--verbose`,
+  `--format json`) działają bez zmian.
+- **Sumy SHA-256 wpisane w kod** (`ArduinoCLIManager.PINNED_SHA256`) dla Windows,
+  Linux (x86_64, ARM64) i macOS (x86_64, ARM64); zgodne z plikami z wydania GitHub.
+  Podmiana pliku checksums na serwerze nic nie zmienia. Dla wersji bez wpisu
+  program wraca do sum pobieranych z wydania.
+- **macOS naprawiony:** archiwum to `.tar.gz` (kod szukał `.zip`), dodana też
+  osobna paczka ARM64 (Apple Silicon) i Linux ARM64.
+- **`core list --format json`:** nowe arduino-cli zwraca `{"platforms": [...]}`,
+  a kod zakładał listę – sprawdzanie zainstalowanych rdzeni działało tylko dzięki
+  awaryjnemu odczytowi tekstu. Teraz czyta oba formaty.
+- Przy aktualizacji wersji trzeba zaktualizować `PINNED_SHA256`
+  (`<wersja>-checksums.txt` z wydania).
+- Test: `tests/test_fix44_cli_version.py`; z `STUDIOINO_ONLINE_TESTS=1` robi też
+  prawdziwe pobranie. Nie sprawdzono: kompilacji i wgrywania na płytkę
+  (sesja nie ma dostępu do `downloads.arduino.cc`, więc bez indeksu rdzeni).
+- Otwarte z audytu: niezależne źródło sum (CDN Arduino), ciche wyjątki w logu
+  DEBUG, duże pliki (serial_monitor 1508 linii, main_window 1406).
+
 ## FIX43 – limity i walidacja wejścia (po audycie FIX41)
 - **Limity rozmiaru plików:** porównanie dwóch plików (do 5 MB) i wczytanie pliku do
   panelu AI Online (do 512 KB) przechodzą przez `core/file_io.read_text_file`,

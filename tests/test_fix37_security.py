@@ -182,7 +182,7 @@ def test_checksum_mismatch():
 
     def fake_retrieve(url, dest):
         Path(dest).write_bytes(b"to nie jest arduino-cli")
-    urllib.request.urlretrieve = fake_retrieve
+    cli._download = lambda url, dest: fake_retrieve(url, dest)   # FIX42: pobieranie przez _download
     try:
         try:
             cli.ensure_cli()

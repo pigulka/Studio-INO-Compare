@@ -121,6 +121,35 @@ class ArduinoCLIManager:
                 h.update(chunk)
         return h.hexdigest()
 
+    DOWNLOAD_TIMEOUT_S = 30        # limit na brak danych z serwera (każde czytanie bloku)
+    DOWNLOAD_TOTAL_LIMIT_S = 600   # twardy limit całego pobierania
+    DOWNLOAD_MAX_BYTES = 200 * 1024 * 1024
+
+    def _download(self, url: str, dest) -> None:
+        """Pobiera plik strumieniowo z limitem czasu, limitem rozmiaru i logiem postępu."""
+        import time
+        t0 = time.monotonic()
+        done = 0
+        last_log = 0
+        with urllib.request.urlopen(url, timeout=self.DOWNLOAD_TIMEOUT_S) as r, open(dest, "wb") as f:
+            total = int(r.headers.get("Content-Length") or 0)
+            while True:
+                chunk = r.read(1 << 16)
+                if not chunk:
+                    break
+                done += len(chunk)
+                if done > self.DOWNLOAD_MAX_BYTES:
+                    raise RuntimeError("Pobierany plik jest większy niż dozwolony limit.")
+                if time.monotonic() - t0 > self.DOWNLOAD_TOTAL_LIMIT_S:
+                    raise RuntimeError("Przekroczono łączny czas pobierania Arduino CLI.")
+                f.write(chunk)
+                if done - last_log >= 2 * 1024 * 1024:
+                    last_log = done
+                    pct = f" ({done * 100 // total}%)" if total else ""
+                    logger.info(f"Pobrano {done // (1024 * 1024)} MB{pct}")
+        if total and done != total:
+            raise RuntimeError(f"Pobrano {done} B zamiast {total} B – połączenie przerwane.")
+
     def _expected_sha256(self, archive_name: str) -> str:
         """Pobiera {wersja}-checksums.txt z wydania GitHub i zwraca skrót SHA-256 archiwum."""
         url = (f"https://github.com/arduino/arduino-cli/releases/download/"
@@ -186,8 +215,12 @@ class ArduinoCLIManager:
         expected = self._expected_sha256(zip_name)
 
         try:
-            urllib.request.urlretrieve(url, zip_path)
+            self._download(url, zip_path)
         except Exception as e:
+            try:
+                zip_path.unlink()
+            except Exception:
+                pass
             raise RuntimeError(f"Nie udało się pobrać Arduino CLI.\n{e}")
 
         try:

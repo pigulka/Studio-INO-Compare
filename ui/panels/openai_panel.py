@@ -348,6 +348,11 @@ class OpenAIPanel(tk.Frame):
             messagebox.showwarning("Brak treści", "Wpisz lub wklej treść zapytania.")
             return
         
+        from core.ai.privacy import ensure_online_consent
+        if not ensure_online_consent(self.settings):
+            self.status_var.set("Anulowano – nic nie wysłano")
+            return
+
         model = self.model_var.get().strip() or self.DEFAULT_MODEL
         
         self.status_var.set("⏳ Wysyłanie...")

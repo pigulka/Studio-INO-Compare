@@ -2,6 +2,22 @@
 
 Jeden plik zamiast osobnych raportów FIX17–FIX34 (usuniętych w FIX35).
 
+## FIX42 – prywatność AI i pobieranie arduino-cli (po audycie FIX41)
+- **Historia czatu AI:** rozmowy ONLINE domyślnie **nie są zapisywane na dysku**
+  (checkbox „Zapisuj rozmowy ONLINE na dysku” w AI Chat; po wyłączeniu istniejący
+  plik jest kasowany). LOCAL zapisuje jak dotąd. Historia wygasa po 30 dniach
+  (`ai_chat_retention_days`, 0 = bez wygasania), pliki mają prawa 0600 (Linux/macOS).
+  Ustawienia: `ai_chat_save_online`, `ai_chat_save_local`, `ai_chat_retention_days`.
+- **Zgoda na wysyłanie kodu do OpenAI:** przy pierwszej wysyłce w trybie ONLINE
+  (AI Chat i panel AI Online) okno ostrzega, że do API mogą pójść log, zaznaczenie
+  i plik (hasła WiFi, klucze), oraz podpowiada tryb LOCAL. Zgoda jest zapamiętana
+  (`ai_online_consent`); odmowa niczego nie wysyła.
+- **Pobieranie arduino-cli:** strumieniowo, limit 30 s bez danych, 600 s łącznie,
+  200 MB maksimum, kontrola zgodności rozmiaru z `Content-Length`; niepełny plik
+  jest usuwany (wcześniej `urlretrieve` mógł wisieć bez końca).
+- Nowy moduł `core/ai/privacy.py`; test `tests/test_fix42_privacy_download.py`.
+- Audyt: `claude/AUDYT_FIX41.md` (w projekcie). Pozostałe punkty audytu (4–9) bez zmian.
+
 ## FIX41 – poprawki po logach z prawdziwego komputera
 - Analiza `settings.json` i `arduino_editor.log` z Windowsa potwierdziła, że
   aktualny kod poprawnie wczytuje istniejące ustawienia (motyw graphite,

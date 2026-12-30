@@ -24,6 +24,7 @@ import tkinter as tk
 
 from core.ai.ai_router import AIRouter
 from core.ai.chat_memory import ChatMemory
+from core.ai.privacy import SAVE_ONLINE_KEY, ensure_online_consent, history_enabled
 from core.ai.ollama_helper import get_ollama_models
 from core.ai.engine import get_local_model, set_local_model, resolve_local, ollama_base
 from tkinter import ttk
@@ -272,6 +273,20 @@ class AIChatTab(tk.Frame):
             fg=self.theme.get("fg", "#d4d4d4"),
             relief="flat",
         ).pack(side="left", padx=2)
+
+        self._save_online_var = tk.BooleanVar(value=history_enabled(self.settings, "ONLINE"))
+        tk.Checkbutton(
+            bar,
+            text="Zapisuj rozmowy ONLINE na dysku",
+            variable=self._save_online_var,
+            command=self._on_toggle_save_online,
+            bg=self.theme.get("bg2", self.theme.get("bg", "#1e1e1e")),
+            fg=self.theme.get("fg", "#d4d4d4"),
+            selectcolor=self.theme.get("btn_bg", "#404040"),
+            activebackground=self.theme.get("bg2", self.theme.get("bg", "#1e1e1e")),
+            activeforeground=self.theme.get("fg", "#d4d4d4"),
+            relief="flat",
+        ).pack(side="left", padx=8)
 
         
         tk.Button(
@@ -693,6 +708,21 @@ class AIChatTab(tk.Frame):
         except Exception as e:
             self._append_err(f"Nie udało się wkleić kodu: {e}")
 
+    def _on_toggle_save_online(self) -> None:
+        """Włącza/wyłącza zapis rozmów ONLINE na dysku; po wyłączeniu kasuje istniejący plik."""
+        on = bool(self._save_online_var.get())
+        try:
+            self.settings.set(SAVE_ONLINE_KEY, on)
+            if hasattr(self.settings, "save"):
+                self.settings.save()
+        except Exception:
+            swallow('ai_build_assistant')
+        if not on:
+            self._chat_memory.purge("ONLINE")
+            self._append_sys("Zapis rozmów ONLINE wyłączony – zapisaną historię usunięto z dysku.")
+        else:
+            self._append_sys("Rozmowy ONLINE będą zapisywane w ~/.arduino_editor/ai_chat (jawnym tekstem).")
+
     def clear_chat(self) -> None:
         self.chat.config(state="normal")
         self.chat.delete("1.0", "end")
@@ -711,6 +741,11 @@ class AIChatTab(tk.Frame):
 
         prompt = (self.input.get("1.0", "end") or "").strip()
         if not prompt:
+            return
+
+        # FIX42: zgoda na wysyłanie kodu do zewnętrznego API (pytamy raz)
+        if (self._provider.get() or "ONLINE").upper() == "ONLINE" and not ensure_online_consent(self.settings):
+            self._append_sys("Anulowano – nic nie wysłano do OpenAI. Wybierz LOCAL, aby pracować bez wysyłania kodu.")
             return
 
         # build full prompt

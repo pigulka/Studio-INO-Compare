@@ -151,6 +151,10 @@ class SettingsManager:
         'ai_build_mode': 'online',
         'ai_provider': 'ONLINE',
         'ai_chat_memory_limit': 20,
+        'ai_chat_save_online': False,   # FIX42: rozmowy ONLINE nie trafiają na dysk
+        'ai_chat_save_local': True,
+        'ai_chat_retention_days': 30,   # 0 = bez wygasania
+        'ai_online_consent': False,     # FIX42: zgoda na wysyłanie kodu do OpenAI
         # Nowe ustawienia dla zaawansowanej walidacji
         'advanced_validation_enabled': True,
         'advanced_validation_auto_run': False,  # Automatycznie po zmianie kodu

@@ -14,7 +14,11 @@ from __future__ import annotations
 from core.safe import swallow
 from typing import List, Dict, Any
 import json
+import os
+import time
 from pathlib import Path
+
+from core.ai.privacy import history_enabled, retention_days
 
 
 def _safe_mkdir(path: Path) -> None:
@@ -60,9 +64,33 @@ class ChatMemory:
         provider = (provider or "ONLINE").upper()
         return self._base_dir() / f"chat_{provider.lower()}.json"
 
+    def _expired(self, path: Path) -> bool:
+        days = retention_days(self.settings)
+        if days <= 0:
+            return False
+        try:
+            return (time.time() - path.stat().st_mtime) > days * 86400
+        except Exception:
+            return False
+
+    def purge(self, provider: str) -> bool:
+        """Usuwa plik historii. True, jeśli coś usunięto."""
+        path = self._file_path(provider)
+        try:
+            if path.exists():
+                path.unlink()
+                return True
+        except Exception:
+            swallow('chat_memory')
+        return False
+
     def load(self, provider: str) -> List[Dict[str, Any]]:
         path = self._file_path(provider)
         if not path.exists():
+            return []
+        # Zapis wyłączony albo historia przeterminowana → nie wczytujemy i kasujemy ślad na dysku.
+        if not history_enabled(self.settings, provider) or self._expired(path):
+            self.purge(provider)
             return []
         try:
             data = json.loads(path.read_text(encoding="utf-8", errors="replace"))
@@ -78,6 +106,9 @@ class ChatMemory:
         return []
 
     def save(self, provider: str, messages: List[Dict[str, Any]]) -> None:
+        if not history_enabled(self.settings, provider):
+            self.purge(provider)   # np. po wyłączeniu zapisu zostaje stary plik
+            return
         # limit
         limit = int(self.settings.get("ai_chat_memory_limit", 20) or 20)
         if limit < 5:
@@ -87,6 +118,10 @@ class ChatMemory:
         path = self._file_path(provider)
         try:
             _atomic_write_text(path, json.dumps(messages, ensure_ascii=False, indent=2))
+            try:
+                os.chmod(path, 0o600)   # na Windows bez znaczenia, na Linuksie/macOS tylko właściciel
+            except Exception:
+                pass
         except Exception:
             swallow('chat_memory')
 

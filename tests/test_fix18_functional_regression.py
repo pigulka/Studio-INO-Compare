@@ -81,7 +81,7 @@ try:
     check("Zmienione" in stats, "diff statistics rendered")
 
     # Chat memory per-provider, persisted on disk.
-    mem = ChatMemory({"ai_chat_memory_limit": 20})
+    mem = ChatMemory({"ai_chat_memory_limit": 20, "ai_chat_save_online": True})
     mem.save("LOCAL", [{"role":"user", "content":"local-u"}, {"role":"assistant", "content":"local-a"}])
     mem.save("ONLINE", [{"role":"user", "content":"online-u"}])
     check(len(mem.load("LOCAL")) == 2, "LOCAL chat memory save/load")
